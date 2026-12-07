@@ -1,0 +1,82 @@
+name: release
+
+# A tag like v0.1.0 builds the package and publishes it to PyPI by trusted publishing (no token stored anywhere).
+# Run by hand with "holder" ticked, it publishes a 0.0.1 that holds the name and has no code.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      holder:
+        description: "Publish the 0.0.1 name holder (no code)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name == 'push' || inputs.holder
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - name: Check the tag matches the version
+        if: github.event_name == 'push'
+        run: |
+          version=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME, pyproject $version"; exit 1; }
+      - name: Build
+        if: github.event_name == 'push'
+        run: uv build
+      - name: Build the name holder
+        if: inputs.holder
+        run: |
+          mkdir -p holder/dolbila && cd holder
+          touch dolbila/__init__.py
+          cat > README.md <<'EOF'
+          # Dolbila
+
+          An open-source AI phone agent: it gets through the phone menu, waits on hold, and talks to the person
+          who answers. The first release is on its way.
+
+          https://www.dolbila.com
+          EOF
+          cat > pyproject.toml <<'EOF'
+          [project]
+          name = "dolbila"
+          version = "0.0.1"
+          description = "An open-source AI phone agent. The first release is on its way."
+          readme = "README.md"
+          license = "Apache-2.0"
+          requires-python = ">=3.12"
+          classifiers = ["Development Status :: 1 - Planning"]
+
+          [project.urls]
+          Homepage = "https://www.dolbila.com"
+
+          [build-system]
+          requires = ["hatchling"]
+          build-backend = "hatchling.build"
+          EOF
+          uv build --out-dir ../dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

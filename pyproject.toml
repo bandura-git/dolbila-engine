@@ -1,0 +1,67 @@
+[project]
+name = "dolbila"
+version = "0.1.0"
+description = "Dolbila: an open-source AI phone agent. It gets through the menu, waits on hold, talks to the person, and brings you onto the line only when they need you."
+readme = "README.md"
+authors = [{ name = "Zerolimit.Tech LLC" }]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.12"
+keywords = ["voice", "phone", "agent", "livekit", "sip", "mcp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Communications :: Telephony",
+]
+dependencies = [
+    "aiohttp>=3.10",
+    "anthropic>=0.40,<1",
+    "av>=12",
+    "livekit-agents[anthropic,cartesia,deepgram,silero]>=1.5.8,<1.6",
+    "livekit-api>=1.1.0",
+    "livekit-plugins-elevenlabs>=1.5.8,<1.6",
+    "mcp[cli]>=1.27.1,<2",
+    "numpy>=1.26",
+    # Silero needs onnxruntime. 1.24+ ships no Intel Mac wheel; elsewhere, the version the engine was tested on.
+    "onnxruntime<1.24; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "onnxruntime>=1.25,<1.26; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "protobuf>=4",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+google = ["livekit-plugins-google>=1.5.8,<1.6"]  # TTS_MODEL=google/... voices
+
+[project.urls]
+Homepage = "https://www.dolbila.com"
+Source = "https://github.com/bandura-git/dolbila-engine"
+Issues = "https://github.com/bandura-git/dolbila-engine/issues"
+
+[project.scripts]
+dolbila = "dolbila.cli:main"
+
+[dependency-groups]
+dev = ["ruff>=0.6", "pip-licenses>=5"]
+
+[tool.uv]
+# uv.lock holds the versions the engine was tested on. Nothing published after this date is picked up, on any
+# machine, until someone moves the date and runs the checks again (docs/release-checks.md).
+exclude-newer = "2026-05-09T00:00:00Z"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["dolbila"]
+
+[tool.hatch.build.targets.sdist]
+# Only what git tracks, so a build from a working folder never ships local notes or call files.
+exclude = ["/LAUNCH.md", "/calls", "/dist", "/.env*", "!/.env.example"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E9", "F"]  # syntax errors and pyflakes: what breaks at runtime

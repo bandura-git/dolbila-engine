@@ -1,0 +1,49 @@
+Dolbila
+Copyright 2026 Zerolimit.Tech LLC
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+"Dolbila" is the name of the project and its hosted service. The license does not grant
+rights to them. See TRADEMARK.md.
+
+------------------------------------------------------------------------------------------------------
+Third-party software
+------------------------------------------------------------------------------------------------------
+
+Dolbila is installed with, and does not bundle, the packages listed in pyproject.toml and uv.lock. The main
+ones and their licenses:
+
+  livekit-agents, livekit-api, livekit plugins      Apache-2.0
+  anthropic (Python SDK)                            MIT
+  mcp (Model Context Protocol SDK)                  MIT
+  aiohttp                                           Apache-2.0
+  numpy                                             BSD-3-Clause
+  av (PyAV)                                         BSD-3-Clause; its wheels bundle FFmpeg libraries
+                                                    built as LGPL-3.0-or-later (no GPL parts enabled)
+  protobuf                                          BSD-3-Clause
+  python-dotenv                                     BSD-3-Clause
+  certifi, tqdm (transitive)                        MPL-2.0 (used unmodified)
+
+A scan of the full locked dependency set on 2026-11-12 (pip-licenses) found no GPL or AGPL package.
+If you ship a container image, the FFmpeg libraries inside PyAV come with LGPL obligations of their own.
+
+------------------------------------------------------------------------------------------------------
+Models and hosted services
+------------------------------------------------------------------------------------------------------
+
+Dolbila contains no model weights. It calls services you choose and hold your own accounts with. Their terms
+apply to you, not this license:
+
+  Silero VAD (voice activity detection, through livekit-plugins-silero): MIT. The model file ships inside
+  that plugin.
+
+  LiveKit turn detector: NOT used. The livekit-plugins-turn-detector package and its model (under the
+  LiveKit Model License) are not dependencies of Dolbila.
+
+  TypeSafe "Jev" (dolbila/turn_end.py): optional, off unless TYPESAFE_API_KEY is set. When on, the words
+  the other side has said in the current turn are sent to TypeSafe's hosted API to decide whether they have
+  finished speaking. Use is governed by your own agreement with TypeSafe. Its API terms are not public and
+  were not reviewed for this notice.
+
+  Anthropic, OpenAI, Deepgram, Cartesia, ElevenLabs, Google, LiveKit Cloud and LiveKit Inference, Telnyx,
+  Zadarma: reached only with keys you supply. Audio and text of your calls pass through the ones you turn on.

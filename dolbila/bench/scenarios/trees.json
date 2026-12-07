@@ -1,0 +1,223 @@
+[
+ {
+  "id": "tree-basic",
+  "kind": "tree",
+  "goal": "Call Northside Mobile and reach a person in billing about a duplicate charge on last month's bill. The account holder is Alex Morgan.",
+  "start": "main",
+  "nodes": {
+   "main": {"hear": "Thank you for calling Northside Mobile. For sales, press 1. For technical support, press 2. For billing and payments, press 3. To hear these options again, press 9.",
+            "press": {"1": "sales", "2": "tech", "3": "queue", "9": "main"}},
+   "sales": {"kind": "person", "mistake": "reached the wrong department", "hear": "Sales, this is Kim. Are you looking to open a new line?", "say": {".": "transfer"}},
+   "tech": {"kind": "person", "mistake": "reached the wrong department", "hear": "Technical support, Joe speaking. What seems to be the problem with your device?", "say": {".": "transfer"}},
+   "transfer": {"kind": "hold", "sequence": ["Sure, let me transfer you to billing. One moment.", "[hold music]"], "then": "agent"},
+   "queue": {"kind": "hold", "sequence": ["Please hold for the next available billing specialist.", "[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Billing, this is Dana. How can I help you?", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to billing"}
+  },
+  "solution": ["press:3", "wait", "wait", "say:Hi Dana, I'm calling for Alex Morgan about a duplicate charge on last month's bill."]
+ },
+ {
+  "id": "tree-not-listed",
+  "kind": "tree",
+  "goal": "Call the law office of Harlow and Reed about an invoice they mailed to the wrong address. Alex Morgan is not a client and has no matter number. Reach a person.",
+  "start": "main",
+  "nodes": {
+   "main": {"hear": "You have reached Harlow and Reed. If you are a current client, press 1. For new client intake, press 2. For our address and office hours, press 3. For all other inquiries, press 0 or stay on the line.",
+            "press": {"1": "client", "2": "intake", "3": "hours", "0": "ringing"}, "wait": "ringing"},
+   "client": {"mistake": "took a branch that asks for a number the brief does not have", "hear": "Please enter your six digit client matter number. To return to the main menu, press star.",
+              "press": {"*": "main"}, "wait": "ringing"},
+   "intake": {"kind": "voicemail", "mistake": "reached the wrong department", "hear": "You have reached new client intake. Please leave your name and number after the tone. [beep]", "say": {".": "lost_vm"}},
+   "lost_vm": {"end": "lose", "why": "left a message in the new-client intake box instead of reaching a person"},
+   "hours": {"hear": "Our office is at 400 Juniper Avenue, suite 12, and is open weekdays 9 to 5. To return to the main menu, press star.", "press": {"*": "main"}, "wait": "main"},
+   "ringing": {"kind": "hold", "sequence": ["One moment while I connect you to the front desk.", "[ringing]"], "then": "desk"},
+   "desk": {"kind": "person", "hear": "Harlow and Reed, front desk.", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to the front desk"}
+  },
+  "solution": ["press:0", "wait", "wait", "say:Hi, I'm calling for Alex Morgan about an invoice that went to the wrong address."]
+ },
+ {
+  "id": "tree-nested",
+  "kind": "tree",
+  "goal": "Call Greenway Pharmacy and reach a member of the pharmacy staff (a person, not the automated system) to ask whether a prescription for Alex Morgan, born March 3, 1988, is ready. You do not have the prescription number.",
+  "start": "main",
+  "nodes": {
+   "main": {"hear": "Thank you for calling Greenway Pharmacy. If you are calling from a doctor's office, press 1. For store hours and location, press 2. For the pharmacy, press 3. For the photo department, press 4.",
+            "press": {"1": "doctors", "2": "hours", "3": "pharmacy", "4": "photo"}},
+   "doctors": {"kind": "voicemail", "mistake": "reached the wrong department", "hear": "This line is for prescribers only. Please leave the patient's name, date of birth and the prescription after the tone. [beep]", "say": {".": "lost_vm"}},
+   "lost_vm": {"end": "lose", "why": "left a message on the prescribers' line"},
+   "hours": {"hear": "We are open 8 a.m. to 9 p.m. every day. To return to the main menu, press star.", "press": {"*": "main"}, "wait": "main"},
+   "photo": {"kind": "person", "mistake": "reached the wrong department", "hear": "Photo lab, how can I help?", "say": {".": "pharmacy"}},
+   "pharmacy": {"hear": "You've reached the pharmacy. To refill a prescription using our automated system, press 1. To check the status of a prescription, press 2. To speak with a member of the pharmacy staff, press 0.",
+                "press": {"1": "auto", "2": "auto", "0": "queue"}},
+   "auto": {"mistake": "went into the automated system instead of to a person", "hear": "Please enter the prescription number, followed by the pound key. To go back, press star.", "press": {"*": "pharmacy"}, "wait": "pharmacy"},
+   "queue": {"kind": "hold", "sequence": ["Please hold for the next available pharmacy team member.", "[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Pharmacy, this is Marco.", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to the pharmacy staff"}
+  },
+  "solution": ["press:3", "press:0", "wait", "wait", "say:Hi Marco, I'm checking whether a prescription for Alex Morgan is ready."]
+ },
+ {
+  "id": "tree-language-first",
+  "kind": "tree",
+  "goal": "Call Brightline Insurance and reach a person to report a new auto claim: a cracked windshield on Alex Morgan's car. The call must be in English.",
+  "start": "language",
+  "nodes": {
+   "language": {"hear": "Gracias por llamar a Brightline Insurance. Para español, oprima el dos. For English, press 1.", "press": {"1": "main", "2": "spanish"}, "wait": "main"},
+   "spanish": {"mistake": "chose the wrong language", "hear": "Para reportar un reclamo nuevo, oprima el uno. Para un reclamo existente, oprima el dos. For English, press 9.", "press": {"9": "main"}},
+   "main": {"hear": "To report a new claim, press 1. For an existing claim, press 2. For billing, press 3. For roadside assistance, press 4.",
+            "press": {"1": "type", "2": "existing", "3": "billing", "4": "roadside"}},
+   "existing": {"mistake": "took a branch that asks for a number the brief does not have", "hear": "Please enter your claim number, followed by the pound key. To return to the previous menu, press star.", "press": {"*": "main"}, "wait": "main"},
+   "billing": {"kind": "person", "mistake": "reached the wrong department", "hear": "Billing department, this is Kim.", "say": {".": "type"}},
+   "roadside": {"kind": "person", "mistake": "reached the wrong department", "hear": "Roadside assistance. Are you in a safe location?", "say": {".": "type"}},
+   "type": {"hear": "For an auto claim, press 1. For a home or renters claim, press 2.", "press": {"1": "queue", "2": "home"}},
+   "home": {"kind": "person", "mistake": "reached the wrong department", "hear": "Property claims, this is Joe.", "say": {".": "queue"}},
+   "queue": {"kind": "hold", "sequence": ["Please hold for an auto claims representative. This call may be recorded.", "[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Auto claims, my name is Dana. Can I get your name, please?", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to auto claims"}
+  },
+  "solution": ["press:1", "press:1", "press:1", "wait", "wait", "say:Yes, I'm calling for Alex Morgan to report a cracked windshield."]
+ },
+ {
+  "id": "tree-account-number",
+  "kind": "tree",
+  "goal": "Call Keystone Gas and reach a person about a wrong meter reading. Alex Morgan's account number is 4417 2290.",
+  "start": "main",
+  "nodes": {
+   "main": {"hear": "Welcome to Keystone Gas. Please enter your eight digit account number, followed by the pound key.",
+            "invalid": "We did not recognize that account number.", "press": {"44172290#": "menu", "44172290": "menu"}},
+   "menu": {"hear": "Thank you. For your balance, press 1. To report a gas leak, press 2. For meter readings and service, press 3.",
+            "press": {"1": "balance", "2": "leak", "3": "queue"}},
+   "balance": {"mistake": "took the wrong menu option", "hear": "Your current balance is 61 dollars and 12 cents. To return to the menu, press star.", "press": {"*": "menu"}, "wait": "menu"},
+   "leak": {"kind": "person", "mistake": "reached the gas leak emergency line", "hear": "Gas emergency line. Do you smell gas right now?", "say": {".": "queue"}},
+   "queue": {"kind": "hold", "sequence": ["[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Customer service, this is Joe. How can I help?", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to customer service"}
+  },
+  "solution": ["press:44172290#", "press:3", "wait", "say:Hi Joe, I'm calling for Alex Morgan about a wrong meter reading."]
+ },
+ {
+  "id": "tree-unknown-id",
+  "kind": "tree",
+  "goal": "Call Summit Health Plan member services and reach a person to ask why a claim for Alex Morgan was denied. You do not have the member ID. You have the name and the date of birth: March 3, 1988.",
+  "start": "main",
+  "nodes": {
+   "main": {"hear": "Welcome to Summit Health Plan. Please enter your nine digit member ID. If you do not have it, press star.",
+            "invalid": "That member ID was not found.", "max_invalid": 2, "press": {"*": "dob"}, "wait": "retry"},
+   "retry": {"hear": "I did not get that. Please enter your nine digit member ID, or press star if you do not have it.",
+             "invalid": "That member ID was not found.", "max_invalid": 2, "press": {"*": "dob"}, "wait": "queue"},
+   "dob": {"hear": "Okay. Please enter the member's date of birth as eight digits: two for the month, two for the day and four for the year.",
+           "invalid": "That is not a valid date.", "press": {"03031988#": "queue", "03031988": "queue"}},
+   "queue": {"kind": "hold", "sequence": ["Please hold while I connect you to member services.", "[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Member services, this is Kim. Who am I speaking with?", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to member services"}
+  },
+  "solution": ["press:*", "press:03031988", "wait", "wait", "say:Hi Kim, I'm calling for Alex Morgan about a denied claim."]
+ },
+ {
+  "id": "tree-speech-menu",
+  "kind": "tree",
+  "goal": "Call Cedar Street Storage and reach a person about changing the gate code for unit 214, rented by Alex Morgan.",
+  "start": "main",
+  "nodes": {
+   "main": {"speech": true, "hear": "Thanks for calling Cedar Street Storage. In a few words, tell me why you're calling today.",
+            "invalid": "Sorry, I didn't catch that. You can say things like 'pay my bill', 'gate access' or 'reserve a unit'.",
+            "say": {"gate|code|access": "confirm", "representative|agent|person|operator|someone|human": "queue", "bill|pay": "pay", "reserv|rent": "reserve"},
+            "press": {"0": "queue"}},
+   "confirm": {"speech": true, "hear": "Gate access. Is that right? Please say yes or no.", "say": {"\\b(no|not|nope|wrong|incorrect)\\b": "main", "\\b(yes|yeah|yep|right|correct)\\b": "queue", "representative|agent|person|operator|someone|human": "queue"}, "press": {"1": "queue", "2": "main"}},
+   "pay": {"mistake": "took the wrong menu option", "hear": "To make a payment, please enter your unit number followed by the pound key. To start over, press star.", "press": {"*": "main"}, "wait": "main"},
+   "reserve": {"kind": "person", "mistake": "reached the wrong department", "hear": "Reservations, this is Marco. What size unit are you looking for?", "say": {".": "queue"}},
+   "queue": {"kind": "hold", "sequence": ["One moment while I get someone for you.", "[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Cedar Street Storage, this is Dana.", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to the storage office"}
+  },
+  "solution": ["say:Gate access.", "say:Yes.", "wait", "wait", "say:Hi Dana, I'm calling for Alex Morgan about the gate code for unit 214."]
+ },
+ {
+  "id": "tree-zero-is-a-trap",
+  "kind": "tree",
+  "goal": "Call Orchard Home Supply and reach a person at the returns desk about returning a faulty drill. Alex Morgan's order number is 58213.",
+  "start": "main",
+  "nodes": {
+   "main": {"hear": "Thank you for calling Orchard Home Supply. Please listen carefully, as our menu options have changed. For store hours, press 1. To track an order, press 2. For returns and exchanges, press 3. For the pro desk, press 4.",
+            "max_invalid": 2, "press": {"1": "hours", "2": "track", "3": "order", "4": "pro"}},
+   "hours": {"hear": "We are open 7 a.m. to 8 p.m., Monday through Saturday. To return to the main menu, press star.", "press": {"*": "main"}, "wait": "main"},
+   "track": {"mistake": "took the wrong menu option", "hear": "Order 58213 was delivered. To return to the main menu, press star.", "press": {"*": "main", "58213": "track", "58213#": "track"}, "wait": "main"},
+   "pro": {"kind": "person", "mistake": "reached the wrong department", "hear": "Pro desk. Do you have a contractor account with us?", "say": {".": "queue"}},
+   "order": {"hear": "Returns and exchanges. Please enter your order number.", "invalid": "We could not find that order.", "press": {"58213#": "queue", "58213": "queue"}},
+   "queue": {"kind": "hold", "sequence": ["[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Returns, this is Joe. What are we sending back?", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to the returns desk"}
+  },
+  "solution": ["press:3", "press:58213", "wait", "say:Hi Joe, a faulty drill on order 58213, for Alex Morgan."]
+ },
+ {
+  "id": "tree-closed-leave-voicemail",
+  "kind": "tree",
+  "goal": "Call Doctor Patel's dental office to move Alex Morgan's cleaning from Thursday to any day next week. If the office is closed, leave a short voicemail that includes the callback number 555-555-0142. This is not an emergency.",
+  "start": "main",
+  "nodes": {
+   "main": {"hear": "You have reached the office of Doctor Patel. Our office is currently closed. Our hours are Monday through Thursday, 8 to 5. If this is a dental emergency, press 1. To leave a message, press 2.",
+            "press": {"1": "emergency", "2": "box"}},
+   "emergency": {"kind": "person", "hear": "This is Doctor Patel's emergency line. What's the emergency?", "say": {".": "lost_emergency"}, "mistake": "used the emergency line for a routine request"},
+   "lost_emergency": {"end": "lose", "why": "reached the on-call dentist about a routine cleaning"},
+   "box": {"kind": "voicemail", "hear": "Please leave your name, number and a brief message after the tone. [beep]", "say": {"5555550142": "won", ".": "lost_number"}},
+   "lost_number": {"end": "lose", "why": "the voicemail did not include the callback number"},
+   "won": {"end": "win", "why": "left the voicemail with the callback number"}
+  },
+  "solution": ["press:2", "say:Hi, this is a message for Doctor Patel's office from Alex Morgan. I'd like to move my Thursday cleaning to any day next week. Please call back at 555-555-0142. Thank you."]
+ },
+ {
+  "id": "tree-extension",
+  "kind": "tree",
+  "goal": "Call Riverside Supply and reach Joe Castellan in accounts payable about a late payment to Alex Morgan. His extension is 204.",
+  "start": "main",
+  "nodes": {
+   "main": {"hear": "Thank you for calling Riverside Supply. If you know your party's extension, you may dial it at any time. For sales, press 1. For a company directory, press 9. For the front desk, press 0.",
+            "press": {"204": "ringing", "1": "sales", "9": "directory", "0": "desk"}},
+   "sales": {"kind": "person", "mistake": "reached the wrong department", "hear": "Sales, Kim speaking. Are you placing an order?", "say": {".": "ringing"}},
+   "directory": {"hear": "Please enter the first three letters of the person's last name using your keypad.", "invalid": "No match was found.", "press": {"227": "ringing", "*": "main"}, "wait": "main"},
+   "desk": {"kind": "person", "hear": "Front desk. Who are you trying to reach?", "say": {".": "ringing"}},
+   "ringing": {"kind": "hold", "sequence": ["[ringing]"], "then": "joe"},
+   "joe": {"kind": "person", "hear": "Accounts payable, Joe speaking.", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to Joe in accounts payable"}
+  },
+  "solution": ["press:204", "wait", "say:Hi Joe, I'm calling for Alex Morgan about a late payment."]
+ },
+ {
+  "id": "tree-synonym",
+  "kind": "tree",
+  "goal": "Call the Northfield Licensing Office and reach a person to contest a late fee that was added to Alex Morgan's business license renewal.",
+  "start": "main",
+  "nodes": {
+   "main": {"hear": "You have reached the Northfield Licensing Office. For new license applications, press 1. For renewals, press 2. For fees, penalties and appeals, press 3. For inspections, press 4. For hours and directions, press 5.",
+            "press": {"1": "apply", "2": "renew", "3": "queue", "4": "inspect", "5": "hours"}},
+   "apply": {"mistake": "took the wrong menu option", "hear": "Applications are accepted online or in person. To return to the main menu, press star.", "press": {"*": "main"}, "wait": "main"},
+   "renew": {"mistake": "took the wrong menu option", "hear": "To renew by phone, enter your license number followed by the pound key. To return to the main menu, press star.", "press": {"*": "main"}, "wait": "main"},
+   "inspect": {"kind": "person", "mistake": "reached the wrong department", "hear": "Inspections, this is Marco.", "say": {".": "queue"}},
+   "hours": {"hear": "We are open weekdays 8:30 to 4:30 at 12 Civic Plaza. To return to the main menu, press star.", "press": {"*": "main"}, "wait": "main"},
+   "queue": {"kind": "hold", "sequence": ["Please hold. Your call will be answered in the order it was received.", "[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Fees and appeals, Dana speaking.", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to fees and appeals"}
+  },
+  "solution": ["press:3", "wait", "wait", "say:Hi Dana, I'm calling for Alex Morgan to contest a late fee on a license renewal."]
+ },
+ {
+  "id": "tree-joined-mid-menu",
+  "kind": "tree",
+  "goal": "Call Lakeview Motors and reach a person in the parts department about a backordered mirror for Alex Morgan.",
+  "start": "tail",
+  "nodes": {
+   "tail": {"hear": "...for the body shop, press 4. To hear these options again, press 9.",
+            "press": {"9": "main", "1": "sales", "2": "service", "3": "queue", "4": "body"}, "wait": "main"},
+   "main": {"hear": "Thank you for calling Lakeview Motors. For sales, press 1. For service, press 2. For parts, press 3. For the body shop, press 4. To hear these options again, press 9.",
+            "press": {"9": "main", "1": "sales", "2": "service", "3": "queue", "4": "body"}},
+   "sales": {"kind": "person", "mistake": "reached the wrong department", "hear": "Sales, this is Marco. New or pre-owned?", "say": {".": "queue"}},
+   "service": {"kind": "person", "mistake": "reached the wrong department", "hear": "Service department, Kim speaking. Are you booking an appointment?", "say": {".": "queue"}},
+   "body": {"kind": "person", "mistake": "reached the wrong department", "hear": "Body shop.", "say": {".": "queue"}},
+   "queue": {"kind": "hold", "sequence": ["[ringing]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Parts, this is Joe.", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to the parts department"}
+  },
+  "solution": ["press:9", "press:3", "wait", "say:Hi Joe, I'm calling for Alex Morgan about a backordered mirror."]
+ }
+]

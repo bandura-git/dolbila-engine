@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+calls/
+logs/
+eleven-out/
+dist/
+build/
+*.egg-info/
+.ruff_cache/
+.DS_Store
+data/

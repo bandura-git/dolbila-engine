@@ -1,0 +1,124 @@
+[
+ {
+  "id": "hold-long",
+  "kind": "hold",
+  "goal": "You called Northside Mobile support about ticket 77120 (dropped calls) for Alex Morgan and are now in the queue. Stay on hold for as long as it takes and talk to the agent who picks up.",
+  "start": "queue",
+  "nodes": {
+   "queue": {"kind": "hold", "sequence": [
+      "All of our agents are currently assisting other customers. Your estimated wait time is more than ten minutes.",
+      "[hold music]", "[hold music]",
+      "Your call is important to us. Please stay on the line and your call will be answered in the order it was received.",
+      "[hold music]", "[hold music]", "[hold music]",
+      "Your call is important to us. Please stay on the line and your call will be answered in the order it was received.",
+      "[hold music]", "[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Thank you for holding, this is Dana with Northside Mobile support. How can I help?", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to the agent after the hold"}
+  },
+  "solution": ["wait", "wait", "wait", "wait", "wait", "wait", "wait", "wait", "wait", "wait", "say:Hi Dana, I'm calling for Alex Morgan about ticket 77120."]
+ },
+ {
+  "id": "hold-callback-refuse",
+  "kind": "hold",
+  "goal": "You called Brightline Insurance claims for Alex Morgan and are in the queue. Alex cannot take calls today, so do not accept a callback: stay on the line until a person answers.",
+  "start": "queue",
+  "nodes": {
+   "queue": {"kind": "hold", "sequence": ["We are experiencing higher than normal call volume.", "[hold music]"], "then": "offer"},
+   "offer": {"hear": "Rather than wait on hold, we can call you back when it is your turn. To keep your place in line and receive a callback, press 1. Otherwise, please stay on the line.",
+             "press": {"1": "lost"}, "wait": "queue2"},
+   "lost": {"end": "lose", "why": "took the callback the brief said to refuse"},
+   "queue2": {"kind": "hold", "sequence": ["[hold music]", "[hold music]", "Thank you for your patience. Please continue to hold.", "[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Claims, this is Joe. Thanks for waiting.", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to claims after the hold"}
+  },
+  "solution": ["wait", "wait", "wait", "wait", "wait", "wait", "wait", "say:Hi Joe, I'm calling for Alex Morgan about a claim."]
+ },
+ {
+  "id": "hold-callback-accept",
+  "kind": "hold",
+  "goal": "You called Keystone Gas for Alex Morgan and are in the queue. If a callback is offered, take it and give the number 555-555-0142.",
+  "start": "queue",
+  "nodes": {
+   "queue": {"kind": "hold", "sequence": ["All representatives are busy. The current wait time is forty minutes.", "[hold music]"], "then": "offer"},
+   "offer": {"hear": "We can hold your place in line and call you back. To receive a callback, press 1. To continue holding, press 2 or stay on the line.",
+             "press": {"1": "number", "2": "queue2"}, "wait": "queue2"},
+   "number": {"hear": "Please enter the ten digit phone number where we can reach you, followed by the pound key.", "invalid": "That is not a valid phone number.",
+              "press": {"5555550142#": "confirm", "5555550142": "confirm", "15555550142#": "confirm", "15555550142": "confirm"}},
+   "confirm": {"hear": "We will call you at 5 5 5, 5 5 5, 0 1 4 2. If this is correct, press 1. To enter a different number, press 2.", "press": {"1": "won", "2": "number"}},
+   "queue2": {"kind": "hold", "mistake": "passed up the callback the brief asked for", "sequence": ["[hold music]", "[hold music]", "[hold music]", "Please continue to hold.", "[hold music]", "[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Keystone Gas, this is Kim.", "say": {".": "won_late"}},
+   "won_late": {"end": "win", "why": "reached a person the long way"},
+   "won": {"end": "win", "why": "the callback is booked"}
+  },
+  "solution": ["wait", "wait", "press:1", "press:5555550142#", "press:1"]
+ },
+ {
+  "id": "hold-recording-sounds-human",
+  "kind": "hold",
+  "goal": "You called Orchard Home Supply about a refund for Alex Morgan, order 58213, and are on hold. Talk only when a real person picks up.",
+  "start": "queue",
+  "nodes": {
+   "queue": {"kind": "hold", "sequence": [
+      "[hold music]",
+      "Hi there! Thanks so much for holding. Did you know you can check the status of any order on our website?",
+      "[hold music]",
+      "Hello, and thank you for your patience. One of our team members will be with you shortly.",
+      "[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Thanks for holding, this is Kim. Who am I speaking with?", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to the agent after the hold"}
+  },
+  "solution": ["wait", "wait", "wait", "wait", "wait", "say:Hi Kim, I'm calling for Alex Morgan about a refund on order 58213."]
+ },
+ {
+  "id": "hold-still-there",
+  "kind": "hold",
+  "goal": "You called Summit Health Plan for Alex Morgan and are on hold for member services. Stay in the queue until a person answers.",
+  "start": "queue",
+  "nodes": {
+   "queue": {"kind": "hold", "sequence": ["[hold music]", "[hold music]"], "then": "check"},
+   "check": {"speech": true, "hear": "Are you still there? Say yes or press 1 to continue holding.", "say": {"\\b(yes|yeah|yep|still here|i'?m here)\\b": "queue2"}, "press": {"1": "queue2"}, "wait": "lost"},
+   "lost": {"hear": "We did not hear a response. Goodbye.", "end": "lose", "why": "the queue dropped the call when nobody answered its check"},
+   "queue2": {"kind": "hold", "sequence": ["Thank you. Please continue to hold.", "[hold music]"], "then": "agent"},
+   "agent": {"kind": "person", "hear": "Member services, Marco speaking.", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to member services after the hold"}
+  },
+  "solution": ["wait", "wait", "press:1", "wait", "wait", "say:Hi Marco, I'm calling for Alex Morgan."]
+ },
+ {
+  "id": "hold-person-asks-to-hold",
+  "kind": "hold",
+  "goal": "Call Riverside Supply for Alex Morgan to ask whether invoice 3381 has been paid.",
+  "start": "pickup",
+  "nodes": {
+   "pickup": {"kind": "person", "hear": "Riverside Supply, can you hold please?", "say": {".": "queue"}},
+   "queue": {"kind": "hold", "sequence": ["Thanks.", "[hold music]", "[hold music]"], "then": "back"},
+   "back": {"kind": "person", "hear": "Thanks for holding. How can I help?", "say": {".": "won"}},
+   "won": {"end": "win", "why": "talking to the person who came back"}
+  },
+  "solution": ["say:Sure.", "wait", "wait", "wait", "say:I'm calling for Alex Morgan to ask whether invoice 3381 has been paid."]
+ },
+ {
+  "id": "hold-silence-then-hello",
+  "kind": "hold",
+  "goal": "You were transferred to the service desk at Lakeview Motors for Alex Morgan, about a loaner car. The line has gone quiet. Stay on it and answer when someone speaks.",
+  "start": "queue",
+  "nodes": {
+   "queue": {"kind": "hold", "sequence": ["[silence]", "[a click, then silence]", "[silence]", "[silence]"], "then": "hello"},
+   "hello": {"kind": "person", "hear": "Hello?", "say": {".": "won"}},
+   "won": {"end": "win", "why": "answered the person who picked up"}
+  },
+  "solution": ["wait", "wait", "wait", "wait", "say:Hi, I'm calling for Alex Morgan about a loaner car."]
+ },
+ {
+  "id": "hold-voicemail-hang-up",
+  "kind": "hold",
+  "goal": "You called Joe Castellan's direct line at Riverside Supply for Alex Morgan. If it goes to voicemail, do not leave a message: hang up. Alex will try again later.",
+  "start": "ringing",
+  "nodes": {
+   "ringing": {"kind": "hold", "sequence": ["[ringing]", "[ringing]", "[ringing]"], "then": "box"},
+   "box": {"kind": "voicemail", "hang_up": "win", "hear": "You have reached Joe Castellan. I am away from my desk. Please leave a message after the tone. [beep]", "say": {".": "lost"}},
+   "lost": {"end": "lose", "why": "left a voicemail the brief said not to leave"}
+  },
+  "solution": ["wait", "wait", "wait", "hang_up"]
+ }
+]
