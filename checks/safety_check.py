@@ -35,7 +35,8 @@ def env(**kw: str) -> None:
 
 
 # --- AI disclosure ------------------------------------------------------------------------------------
-check("disclosure on by default", safety.disclose_ai())
+check("no AI opening line by default", not safety.disclose_ai())
+check("  ... but the dispatch can turn it on for one call", safety.disclose_ai({"disclose_ai": True}))
 line = safety.disclosure("Alex Morgan")
 check("default wording names the owner", line == "I'm an AI assistant calling for Alex Morgan", line)
 line = safety.disclosure("Alex Morgan", again=True)
@@ -44,9 +45,9 @@ env(DOLBILA_DISCLOSURE="Hi, this is an automated assistant calling for {owner}."
 line = safety.disclosure("Alex")
 check("custom wording, trailing period dropped", line == "Hi, this is an automated assistant calling for Alex", line)
 env(DOLBILA_DISCLOSURE=None, DOLBILA_DISCLOSE_AI="off")
-check("DOLBILA_DISCLOSE_AI=off turns the opening line off", not safety.disclose_ai())
-check("  ... but the dispatch can turn it back on for one call", safety.disclose_ai({"disclose_ai": True}))
+check("DOLBILA_DISCLOSE_AI=off keeps the opening line off", not safety.disclose_ai())
 env(DOLBILA_DISCLOSE_AI="on")
+check("DOLBILA_DISCLOSE_AI=on turns the opening line on", safety.disclose_ai())
 check("  ... and can never turn it off", safety.disclose_ai({"disclose_ai": False}))
 env(DOLBILA_DISCLOSE_AI=None)
 

@@ -12,8 +12,9 @@ chasing a refund, waiting on hold for you.
 
 - Sell, advertise, survey, canvass or collect debts. No cold calls, no call lists, no campaigns.
 - Call anyone who asked not to be called again. The engine keeps a do-not-call list per data folder; keep it.
-- Pretend to be a human, or to be someone else. The agent says it is an AI assistant and who it is calling
-  for. Do not prompt it to deny that.
+- Pretend to be a human, or to be someone else. Asked, the agent says it is an AI assistant and who it is
+  calling for. Do not prompt it to deny that. Where the law says to tell people up front, set
+  `DOLBILA_DISCLOSE_AI=on`.
 - Harass, threaten, deceive or pressure anyone, or tie up a line on purpose.
 - Call emergency or crisis lines. They are blocked. Do not unblock them.
 - Record a call without the consent the law where both sides are requires.
@@ -27,7 +28,8 @@ This is not legal advice, and the list is not complete.
   Calls with them to mobile phones generally need the called party's prior consent, with narrow exceptions,
   and telemarketing has stricter rules. States add their own, including AI and bot disclosure laws and
   two-party consent for recording.
-- **European Union.** The AI Act requires telling people they are talking to an AI system. GDPR applies to
+- **European Union.** The AI Act requires telling people they are talking to an AI system: set
+  `DOLBILA_DISCLOSE_AI=on`. GDPR applies to
   the transcripts you keep.
 - **Everywhere.** Recording consent, caller ID rules and do-not-call registers differ by country and state.
 

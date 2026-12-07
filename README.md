@@ -98,7 +98,7 @@ Two parts, and you choose each one.
 
 | Default | Setting |
 |---|---|
-| The agent says it is an AI assistant, and who it is calling for, at the start and when asked | `DOLBILA_DISCLOSE_AI`, `DOLBILA_DISCLOSURE` |
+| The agent never claims to be human: asked, it says it is an AI assistant and who it is calling for. `DOLBILA_DISCLOSE_AI=on` also says it in every call's first line | `DOLBILA_DISCLOSE_AI`, `DOLBILA_DISCLOSURE` |
 | Call audio is not recorded | `DOLBILA_RECORD`, `DOLBILA_RECORDING_CONSENT` |
 | 20 calls a day | `DOLBILA_MAX_CALLS_PER_DAY` |
 | Emergency, crisis and premium-rate numbers are never dialed | `DOLBILA_ALLOW_PREMIUM`, `DOLBILA_BLOCKLIST` |

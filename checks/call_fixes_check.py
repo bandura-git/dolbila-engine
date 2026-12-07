@@ -1355,7 +1355,7 @@ down, can the dealer be out of state.
 async def loan_checks() -> None:
     if not online("credit-union loan opener and patch-in replays"):
         return
-    # The opener without the AI line (DOLBILA_DISCLOSE_AI=off); the default, with it, is checked just below.
+    # The opener without the AI line (the default); with DOLBILA_DISCLOSE_AI=on it is checked just below.
     st = agent.CallState(to_number="+15555550123", brief=LOAN_BRIEF, owner_name="Alex", owner_phone="+15555550199",
                          callback_number="+15555550199", disclose_ai=False)
     for i in range(3):  # Claude varies; every try must pass

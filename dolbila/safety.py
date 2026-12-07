@@ -1,8 +1,9 @@
-"""Safe defaults. All of them are on unless you turn them off, and each has one clear setting.
+"""Safe defaults, each with one clear setting.
 
-- AI disclosure: the agent opens with "I'm an AI assistant calling for <name>" and says so again when asked.
-  DOLBILA_DISCLOSE_AI=off turns the opening line off (it still never claims to be human when asked).
-  DOLBILA_DISCLOSURE sets the wording; {owner} is the person the call is for.
+- AI disclosure: the agent never claims to be human. Asked whether it is an AI, it always says yes. It does not
+  open with it: DOLBILA_DISCLOSE_AI=on makes every call open with "I'm an AI assistant calling for <name>"
+  (some places require that; see ACCEPTABLE_USE.md). DOLBILA_DISCLOSURE sets the wording; {owner} is the person
+  the call is for.
 - Recording: off. DOLBILA_RECORD=on keeps audio, and then DOLBILA_RECORDING_CONSENT decides what is said:
   "announce" (default) tells the other side the call may be recorded; "obtained" means you got everyone's
   consent some other way (your own test lines, a written agreement) and nothing is announced.
@@ -32,8 +33,9 @@ DEFAULT_DISCLOSURE = "I'm an AI assistant calling for {owner}"
 
 
 def disclose_ai(meta: dict | None = None) -> bool:
-    """Whether this call opens by saying it's an AI. The dispatch may turn it on, never off."""
-    return _on("DOLBILA_DISCLOSE_AI", True) or bool((meta or {}).get("disclose_ai"))
+    """Whether this call opens by saying it's an AI. Off unless DOLBILA_DISCLOSE_AI=on; the dispatch may turn it
+    on for one call, never off. Asked, the agent says it's an AI either way."""
+    return _on("DOLBILA_DISCLOSE_AI", False) or bool((meta or {}).get("disclose_ai"))
 
 
 def disclosure(owner: str, again: bool = False) -> str:

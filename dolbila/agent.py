@@ -1445,8 +1445,9 @@ class CallState:
     owner_tries: int = 0  # patch-ins that reached his voicemail or a silent line
     pronouns: str = "he"  # key of PRONOUNS
     connect_after_keys: bool = False  # bridge the owner right after the first menu key (e.g. language choice)
-    # Say it is an AI in the opening line (safety.disclose_ai: on unless DOLBILA_DISCLOSE_AI=off).
-    disclose_ai: bool = True
+    # Say it is an AI in the opening line (safety.disclose_ai: off unless DOLBILA_DISCLOSE_AI=on). Asked, it always
+    # says it is an AI, either way.
+    disclose_ai: bool = False
     # The name the owner gave their agent, said when names are traded.
     agent_name: str = DEFAULT_AGENT_NAME
     earlier: str = ""  # when we already talked to this number today: that call's time (earlier_today)

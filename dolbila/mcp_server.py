@@ -169,8 +169,8 @@ async def make_call(
     patch_name: str = "",
     patch_pronouns: str = "",
 ) -> str:
-    """Place a real phone call for the user. The agent speaks as the user's assistant, is open about being an AI,
-    and never claims to be human or to be the user.
+    """Place a real phone call for the user. The agent speaks as the user's assistant, says it is an AI whenever
+    asked, and never claims to be human or to be the user.
 
     phone_number: who to call (any US format or E.164).
     goal: what the call must achieve and what counts as done (e.g. "book a table for 2 at 8pm Friday").
